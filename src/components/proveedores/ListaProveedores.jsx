@@ -1,132 +1,143 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Eye, Edit, Trash2 } from 'lucide-react';
-
-
-// Función para obtener las iniciales del nombre
-const obtenerIniciales = (nombre) => {
-  if (!nombre) return '';
-  const palabras = nombre.split(' ');
-  let iniciales = '';
-  
-  // Tomar la primera letra de cada palabra (máximo 2)
-  for (let i = 0; i < Math.min(palabras.length, 2); i++) {
-    if (palabras[i].length > 0) {
-      iniciales += palabras[i][0].toUpperCase();
-    }
-  }
-  
-  return iniciales;
-};
-
-
+import Pagination from './Pagination';
 
 const ListaProveedores = ({ 
   proveedores, 
-  alEditar, 
-  alVer, 
   alEliminar,
   alCambiarEstado,
   paginaActual,
   totalPaginas,
   alCambiarPagina 
 }) => {
+  const navigate = useNavigate();
+
+  const handleView = (proveedor) => {
+    navigate(`/proveedores/${proveedor.id}`);
+  };
+
+  const handleEdit = (proveedor) => {
+    navigate(`/proveedores/editar/${proveedor.id}`);
+  };
+
+  const handleDelete = (proveedor) => {
+    alEliminar(proveedor);
+  };
+
+  // Función para obtener el tipo abreviado
+  const obtenerTipoAbreviado = (tipo) => {
+    return tipo === 'Jurídica' ? 'J' : 'N';
+  };
+
+  // Función para obtener el texto del documento CORREGIDA
+  const obtenerDocumento = (proveedor) => {
+    if (proveedor.tipo === 'Jurídica') {
+      return `NIT: ${proveedor.documento}`;
+    } else {
+      return `${proveedor.tipoDocumento}: ${proveedor.documento}`;
+    }
+  };
+
+  const getStatusBadge = (status) => {
+    const baseClasses = "px-3 py-1 rounded-full text-xs font-medium cursor-pointer transition-colors";
+    if (status === "Activo") {
+      return `${baseClasses} bg-green-600 text-white hover:bg-green-700`;
+    }
+    return `${baseClasses} bg-red-600 text-white hover:bg-red-700`;
+  };
+
+  const nextPage = () => {
+    if (paginaActual < totalPaginas) {
+      alCambiarPagina(paginaActual + 1);
+    }
+  };
+
+  const prevPage = () => {
+    if (paginaActual > 1) {
+      alCambiarPagina(paginaActual - 1);
+    }
+  };
+
   return (
-    <div className="bg-gray-800 rounded-lg shadow overflow-hidden">
+    <div className="bg-gray-900 rounded-lg border border-gray-700 overflow-hidden">
       <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-gray-700">
-          <thead className="bg-gray-700">
+        <table className="w-full">
+          <thead className="bg-gray-800">
             <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
+              <th className="px-6 py-4 text-left text-sm font-medium text-gray-300 border-b border-gray-700">
                 Proveedor
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
-                Contacto
+              <th className="px-6 py-4 text-left text-sm font-medium text-gray-300 border-b border-gray-700">
+                Documento
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
-                Ubicación
+              <th className="px-6 py-4 text-left text-sm font-medium text-gray-300 border-b border-gray-700">
+                Teléfono
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
+              <th className="px-6 py-4 text-left text-sm font-medium text-gray-300 border-b border-gray-700">
                 Tipo
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
+              <th className="px-6 py-4 text-left text-sm font-medium text-gray-300 border-b border-gray-700">
                 Estado
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">
+              <th className="px-6 py-4 text-left text-sm font-medium text-gray-300 border-b border-gray-700">
                 Acciones
               </th>
             </tr>
           </thead>
-          <tbody className="bg-gray-800 divide-y divide-gray-700">
+          <tbody className="bg-gray-900 divide-y divide-gray-800">
             {proveedores.map((proveedor) => (
-              <tr key={proveedor.id} className="hover:bg-gray-700 transition-colors">
-                <td className="px-6 py-4 whitespace-nowrap">
-                  <div className="flex items-center">
-                    <div className="flex-shrink-0">
-                      <div className="h-10 w-10 flex items-center justify-center rounded-full bg-blue-500 text-white font-semibold text-sm">
-                        {obtenerIniciales(proveedor.nombre)}
-                      </div>
-                    </div>
-                    <div className="ml-4">
-                      <div className="text-sm font-medium text-white">
-                        {proveedor.nombre}
-                      </div>{/*
-                      <div className="text-sm text-gray-400">
-                        ID: #{proveedor.id}
-                      </div>
-                      */}
-                    </div>
-                  </div>
-                </td>
+              <tr key={proveedor.id} className="hover:bg-gray-800 transition-colors">
                 <td className="px-6 py-4 whitespace-nowrap">
                   <div className="text-sm font-medium text-white">
-                    {proveedor.nombreContacto}
-                  </div>
-                  <div className="text-sm text-gray-400">
-                    {proveedor.email}
+                    {proveedor.nombre}
                   </div>
                 </td>
+                
                 <td className="px-6 py-4 whitespace-nowrap">
-                  <div className="text-sm font-medium text-white">
-                    {proveedor.ciudad}
-                  </div>
-                  <div className="text-sm text-gray-400">
-                    {proveedor.telefonoContacto}
+                  <div className="text-sm text-gray-300">
+                    {obtenerDocumento(proveedor)}
                   </div>
                 </td>
+                
                 <td className="px-6 py-4 whitespace-nowrap">
-                  <div className="text-sm text-white">{proveedor.tipo}</div>
+                  <div className="text-sm text-gray-300">{proveedor.telefono}</div>
                 </td>
+
+                <td className="px-6 py-4 whitespace-nowrap">
+                  <div className="text-sm text-gray-300">
+                    {obtenerTipoAbreviado(proveedor.tipo)}
+                  </div>
+                </td>
+                
                 <td className="px-6 py-4 whitespace-nowrap">
                   <button
                     onClick={() => alCambiarEstado(proveedor.id)}
-                    className={`inline-flex px-3 py-1 text-xs font-semibold rounded-full cursor-pointer transition-colors ${
-                      proveedor.estado === 'Activo'
-                        ? 'bg-green-500 text-white hover:bg-green-600'
-                        : 'bg-red-500 text-white hover:bg-red-600'
-                    }`}
+                    className={getStatusBadge(proveedor.estado)}
                   >
                     {proveedor.estado}
                   </button>
                 </td>
+                
                 <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                  <div className="flex space-x-3">
+                  <div className="flex items-center gap-2">
                     <button
-                      onClick={() => alVer(proveedor)}
-                      className="text-blue-400 hover:text-blue-300 transition-colors p-1 rounded hover:bg-gray-600"
-                      title="Ver"
+                      onClick={() => handleView(proveedor)}
+                      className="text-blue-400 hover:text-blue-300 p-2 bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors"
+                      title="Ver detalle"
                     >
                       <Eye size={18} />
                     </button>
                     <button
-                      onClick={() => alEditar(proveedor)}
-                      className="text-yellow-400 hover:text-yellow-300 transition-colors p-1 rounded hover:bg-gray-600"
+                      onClick={() => handleEdit(proveedor)}
+                      className="text-green-400 hover:text-green-300 p-2 bg-green-600 hover:bg-green-700 rounded-lg transition-colors"
                       title="Editar"
                     >
                       <Edit size={18} />
                     </button>
                     <button
-                      onClick={() => alEliminar(proveedor)}
-                      className="text-red-400 hover:text-red-300 transition-colors p-1 rounded hover:bg-gray-600"
+                      onClick={() => handleDelete(proveedor)}
+                      className="text-red-400 hover:text-red-300 p-2 bg-red-600 hover:bg-red-700 rounded-lg transition-colors"
                       title="Eliminar"
                     >
                       <Trash2 size={18} />
@@ -137,49 +148,26 @@ const ListaProveedores = ({
             ))}
           </tbody>
         </table>
+
+        {/* Mensaje cuando no hay resultados */}
+        {proveedores.length === 0 && (
+          <div className="text-center py-8 text-gray-400">
+            No se encontraron proveedores
+          </div>
+        )}
       </div>
 
-      {/* Paginación con tema oscuro */}
+      {/* Paginación */}
       {totalPaginas > 1 && (
-        <div className="bg-gray-800 px-4 py-3 flex items-center justify-between border-t border-gray-700 sm:px-6">
-          <div className="flex justify-between items-center w-full">
-            <button
-              onClick={() => alCambiarPagina(paginaActual - 1)}
-              disabled={paginaActual === 1}
-              className="relative inline-flex items-center px-4 py-2 border border-gray-600 text-sm font-medium rounded-md text-gray-300 bg-gray-700 hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            >
-              Anterior
-            </button>
-            
-            <div className="hidden md:flex">
-              {Array.from({ length: totalPaginas }, (_, i) => i + 1).map(pagina => (
-                <button
-                  key={pagina}
-                  onClick={() => alCambiarPagina(pagina)}
-                  className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium transition-colors ${
-                    paginaActual === pagina
-                      ? 'z-10 bg-blue-500 border-blue-500 text-white'
-                      : 'bg-gray-700 border-gray-600 text-gray-300 hover:bg-gray-600'
-                  }`}
-                >
-                  {pagina}
-                </button>
-              ))}
-            </div>
-
-            <div className="md:hidden text-sm text-gray-300">
-              Página {paginaActual} de {totalPaginas}
-            </div>
-
-            <button
-              onClick={() => alCambiarPagina(paginaActual + 1)}
-              disabled={paginaActual === totalPaginas}
-              className="relative inline-flex items-center px-4 py-2 border border-gray-600 text-sm font-medium rounded-md text-gray-300 bg-gray-700 hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            >
-              Siguiente
-            </button>
-          </div>
-        </div>
+        <Pagination
+          currentPage={paginaActual}
+          totalPages={totalPaginas}
+          items={proveedores}
+          itemsPerPage={6}
+          onPageChange={alCambiarPagina}
+          onNextPage={nextPage}
+          onPrevPage={prevPage}
+        />
       )}
     </div>
   );

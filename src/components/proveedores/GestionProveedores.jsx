@@ -1,16 +1,14 @@
 import React, { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useProveedores } from '../../hooks/useProveedores';
-// ELIMINAR esta línea: import BarraBusqueda from './BarraBusqueda';
 import ListaProveedores from './ListaProveedores';
-import FormularioProveedor from './FormularioProveedor';
-import DetalleProveedor from './DetalleProveedor';
 import ModalEliminar from './ModalEliminar';
+import { Plus } from 'lucide-react';
 
 const GestionProveedores = () => {
+  const navigate = useNavigate();
   const { 
     proveedores, 
-    crearProveedor, 
-    actualizarProveedor, 
     eliminarProveedor,
     cambiarEstadoProveedor
   } = useProveedores();
@@ -19,20 +17,21 @@ const GestionProveedores = () => {
   const [filtros, setFiltros] = useState({ tipo: '', estado: '' });
   const [paginaActual, setPaginaActual] = useState(1);
   const [proveedorSeleccionado, setProveedorSeleccionado] = useState(null);
-  const [mostrarFormulario, setMostrarFormulario] = useState(false);
-  const [mostrarDetalle, setMostrarDetalle] = useState(false);
   const [mostrarEliminar, setMostrarEliminar] = useState(false);
 
-  const proveedoresPorPagina = 5;
+  // Cambiar a 10 proveedores por página
+  const proveedoresPorPagina = 6;
 
   // Filtrar y buscar proveedores
   const proveedoresFiltrados = useMemo(() => {
     return proveedores.filter(proveedor => {
-      const coincideBusqueda = proveedor.nombre.toLowerCase().includes(terminoBusqueda.toLowerCase()) ||
-                           proveedor.documento.toLowerCase().includes(terminoBusqueda.toLowerCase()) ||
-                           proveedor.nombreContacto.toLowerCase().includes(terminoBusqueda.toLowerCase()) ||
-                           proveedor.email.toLowerCase().includes(terminoBusqueda.toLowerCase()) ||
-                           proveedor.ciudad.toLowerCase().includes(terminoBusqueda.toLowerCase());
+      const coincideBusqueda = 
+        proveedor.nombre.toLowerCase().includes(terminoBusqueda.toLowerCase()) ||
+        proveedor.documento.toLowerCase().includes(terminoBusqueda.toLowerCase()) ||
+        (proveedor.nombreContacto && proveedor.nombreContacto.toLowerCase().includes(terminoBusqueda.toLowerCase())) ||
+        proveedor.email.toLowerCase().includes(terminoBusqueda.toLowerCase()) ||
+        proveedor.ciudad.toLowerCase().includes(terminoBusqueda.toLowerCase());
+      
       const coincideTipo = !filtros.tipo || proveedor.tipo === filtros.tipo;
       const coincideEstado = !filtros.estado || proveedor.estado === filtros.estado;
 
@@ -49,18 +48,7 @@ const GestionProveedores = () => {
   const totalPaginas = Math.ceil(proveedoresFiltrados.length / proveedoresPorPagina);
 
   const manejarCrear = () => {
-    setProveedorSeleccionado(null);
-    setMostrarFormulario(true);
-  };
-
-  const manejarEditar = (proveedor) => {
-    setProveedorSeleccionado(proveedor);
-    setMostrarFormulario(true);
-  };
-
-  const manejarVer = (proveedor) => {
-    setProveedorSeleccionado(proveedor);
-    setMostrarDetalle(true);
+    navigate('/proveedores/crear');
   };
 
   const manejarEliminar = (proveedor) => {
@@ -70,16 +58,6 @@ const GestionProveedores = () => {
 
   const manejarCambiarEstado = (id) => {
     cambiarEstadoProveedor(id);
-  };
-
-  const manejarEnvio = (datosProveedor) => {
-    if (proveedorSeleccionado) {
-      actualizarProveedor(proveedorSeleccionado.id, datosProveedor);
-    } else {
-      crearProveedor(datosProveedor);
-    }
-    setMostrarFormulario(false);
-    setProveedorSeleccionado(null);
   };
 
   const manejarConfirmarEliminar = () => {
@@ -95,50 +73,43 @@ const GestionProveedores = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-900 p-4 md:p-6">
+    <div className="min-h-screen bg-black p-6">
       <div className="max-w-7xl mx-auto">
         {/* Header con título y botón */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6">
+        <div className="flex justify-between items-center mb-8">
           <div>
-            <h1 className="text-2xl md:text-3xl font-bold text-white mb-2">
-              Gestión de Proveedores
-            </h1>
-            <p className="text-gray-400">
-              Administra proveedores y distribuidores de alimentos
-            </p>
+            <h1 className="text-3xl font-bold text-white">Gestión de Proveedores</h1>
+            <p className="text-gray-400 mt-2">Administra proveedores y distribuidores de alimentos</p>
           </div>
           <button
             onClick={manejarCrear}
-            className="flex items-center space-x-2 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors mt-4 sm:mt-0"
+            className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors flex items-center gap-2"
           >
-            <span className="text-lg">+</span>
-            <span>Nuevo Proveedor</span>
+            <Plus size={20} />
+            Nuevo Proveedor
           </button>
         </div>
 
-        {/* Barra de búsqueda - AHORA INTEGRADA DIRECTAMENTE */}
-        <div className="bg-gray-800 p-4 rounded-lg mb-6">
-          <p className="text-gray-400 text-sm mb-3">
-            Buscar proveedores por nombre, email, teléfono, ciudad...
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4">
-            <div className="relative flex-1">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <span className="text-gray-400">🔍</span>
+        {/* Barra de búsqueda integrada */}
+        <div className="bg-gray-800 rounded-lg p-6 mb-6 border border-gray-700">
+          <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-4">
+            <div className="flex-1 relative">
+              <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400">
+                🔍
               </div>
               <input
                 type="text"
                 placeholder="Buscar proveedores..."
                 value={terminoBusqueda}
                 onChange={(e) => setTerminoBusqueda(e.target.value)}
-                className="pl-10 pr-4 py-2 bg-gray-700 border border-gray-600 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 w-full"
+                className="w-full bg-gray-700 text-white border border-gray-600 pl-10 pr-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
               />
             </div>
             
             <select
               value={filtros.tipo}
-              onChange={(e) => setFiltros({ ...filtros, tipo: e.target.value })}
-              className="bg-gray-700 border border-gray-600 rounded-md px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              onChange={(e) => setFiltros(prev => ({ ...prev, tipo: e.target.value }))}
+              className="bg-gray-700 text-white border border-gray-600 px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent min-w-[180px]"
             >
               <option value="">Todos los tipos</option>
               <option value="Jurídica">Jurídica</option>
@@ -147,8 +118,8 @@ const GestionProveedores = () => {
 
             <select
               value={filtros.estado}
-              onChange={(e) => setFiltros({ ...filtros, estado: e.target.value })}
-              className="bg-gray-700 border border-gray-600 rounded-md px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              onChange={(e) => setFiltros(prev => ({ ...prev, estado: e.target.value }))}
+              className="bg-gray-700 text-white border border-gray-600 px-4 py-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent min-w-[180px]"
             >
               <option value="">Todos los estados</option>
               <option value="Activo">Activo</option>
@@ -159,8 +130,6 @@ const GestionProveedores = () => {
 
         <ListaProveedores
           proveedores={proveedoresPaginados}
-          alEditar={manejarEditar}
-          alVer={manejarVer}
           alEliminar={manejarEliminar}
           alCambiarEstado={manejarCambiarEstado}
           paginaActual={paginaActual}
@@ -168,31 +137,7 @@ const GestionProveedores = () => {
           alCambiarPagina={manejarCambioPagina}
         />
 
-        {/* Modales */}
-        <FormularioProveedor
-          estaAbierto={mostrarFormulario}
-          alCerrar={() => {
-            setMostrarFormulario(false);
-            setProveedorSeleccionado(null);
-          }}
-          alEnviar={manejarEnvio}
-          datosIniciales={proveedorSeleccionado}
-          estaEditando={!!proveedorSeleccionado}
-        />
-
-        <DetalleProveedor
-          estaAbierto={mostrarDetalle}
-          alCerrar={() => {
-            setMostrarDetalle(false);
-            setProveedorSeleccionado(null);
-          }}
-          proveedor={proveedorSeleccionado}
-          alEditar={() => {
-            setMostrarDetalle(false);
-            manejarEditar(proveedorSeleccionado);
-          }}
-        />
-
+        {/* Solo mantenemos el modal de eliminación */}
         <ModalEliminar
           estaAbierto={mostrarEliminar}
           alCerrar={() => {
